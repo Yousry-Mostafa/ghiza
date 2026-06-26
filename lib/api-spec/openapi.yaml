@@ -1,22 +1,38 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ghiza Arabic Nutrition Tracker API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User profile and settings
+  - name: foods
+    description: Food database and search
+  - name: meals
+    description: Meal logging
+  - name: water
+    description: Water tracking
+  - name: health-modes
+    description: Health modes (diabetes, anemia, supplements)
+  - name: ramadan
+    description: Ramadan features
+  - name: challenges
+    description: Community challenges
+  - name: ai
+    description: AI nutritionist chat and food analysis
+  - name: anthropic
+    description: Anthropic AI chat operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +40,572 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile with today's stats
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateMe
+      tags: [users]
+      summary: Update user profile and health modes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/me/daily-targets:
+    get:
+      operationId: getDailyTargets
+      tags: [users]
+      summary: Get TDEE-based daily nutrition targets
+      responses:
+        "200":
+          description: Daily targets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyTargets"
+
+  /users/me/weekly-report:
+    get:
+      operationId: getWeeklyReport
+      tags: [users]
+      summary: Get last 7 days aggregated nutrition data
+      responses:
+        "200":
+          description: Weekly report data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyReport"
+
+  /users/onboard:
+    post:
+      operationId: onboardUser
+      tags: [users]
+      summary: Complete user onboarding with profile data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardInput"
+      responses:
+        "201":
+          description: User onboarded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /foods/search:
+    get:
+      operationId: searchFoods
+      tags: [foods]
+      summary: Search food database in Arabic and English
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: cuisine
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Food search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodItem"
+
+  /foods/{id}:
+    get:
+      operationId: getFoodById
+      tags: [foods]
+      summary: Get full food item details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Food item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodItem"
+        "404":
+          description: Not found
+
+  /foods/categories:
+    get:
+      operationId: getFoodCategories
+      tags: [foods]
+      summary: List all food categories with Arabic labels
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodCategory"
+
+  /foods/popular:
+    get:
+      operationId: getPopularFoods
+      tags: [foods]
+      summary: Get most frequently logged foods
+      responses:
+        "200":
+          description: Popular foods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodItem"
+
+  /meals:
+    post:
+      operationId: logMeal
+      tags: [meals]
+      summary: Log a meal with food items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealInput"
+      responses:
+        "201":
+          description: Logged meal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meal"
+
+  /meals/today:
+    get:
+      operationId: getTodayMeals
+      tags: [meals]
+      summary: Get today's meals with totals and remaining targets
+      responses:
+        "200":
+          description: Today's meals summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodayMealsSummary"
+
+  /meals/history:
+    get:
+      operationId: getMealHistory
+      tags: [meals]
+      summary: Get paginated meal history
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: Meal history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MealHistoryPage"
+
+  /meals/{id}:
+    patch:
+      operationId: updateMeal
+      tags: [meals]
+      summary: Update a meal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealUpdate"
+      responses:
+        "200":
+          description: Updated meal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meal"
+    delete:
+      operationId: deleteMeal
+      tags: [meals]
+      summary: Delete a meal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /water/log:
+    post:
+      operationId: logWater
+      tags: [water]
+      summary: Log water intake in ml
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaterLogInput"
+      responses:
+        "201":
+          description: Water logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaterStatus"
+
+  /water/today:
+    get:
+      operationId: getTodayWater
+      tags: [water]
+      summary: Get today's water intake vs target
+      responses:
+        "200":
+          description: Water status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaterStatus"
+
+  /health/iron-today:
+    get:
+      operationId: getIronToday
+      tags: [health-modes]
+      summary: Get today's iron intake vs target
+      responses:
+        "200":
+          description: Iron status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IronStatus"
+
+  /health/supplements:
+    get:
+      operationId: getSupplements
+      tags: [health-modes]
+      summary: Get all supplements with interaction data
+      responses:
+        "200":
+          description: Supplements list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Supplement"
+
+  /health/blood-sugar:
+    post:
+      operationId: logBloodSugar
+      tags: [health-modes]
+      summary: Log a blood sugar reading
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BloodSugarInput"
+      responses:
+        "201":
+          description: Blood sugar logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BloodSugarLog"
+
+  /health/blood-sugar/history:
+    get:
+      operationId: getBloodSugarHistory
+      tags: [health-modes]
+      summary: Get blood sugar history
+      responses:
+        "200":
+          description: Blood sugar logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BloodSugarLog"
+
+  /ramadan/status:
+    get:
+      operationId: getRamadanStatus
+      tags: [ramadan]
+      summary: Get Ramadan status and iftar/suhoor info
+      responses:
+        "200":
+          description: Ramadan status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RamadanStatus"
+
+  /ramadan/suhoor-foods:
+    get:
+      operationId: getSuhoorFoods
+      tags: [ramadan]
+      summary: Get high-satiety suhoor food recommendations
+      responses:
+        "200":
+          description: Suhoor food recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodItem"
+
+  /challenges:
+    get:
+      operationId: getChallenges
+      tags: [challenges]
+      summary: List active challenges
+      responses:
+        "200":
+          description: Challenges list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Challenge"
+
+  /challenges/{id}/join:
+    post:
+      operationId: joinChallenge
+      tags: [challenges]
+      summary: Join a challenge
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Joined challenge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Challenge"
+
+  /ai/chat:
+    post:
+      operationId: aiChat
+      tags: [ai]
+      summary: Chat with AI nutritionist (SSE stream)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiChatInput"
+      responses:
+        "200":
+          description: SSE stream of AI response
+          content:
+            text/event-stream: {}
+
+  /ai/photo-analyze:
+    post:
+      operationId: analyzePhoto
+      tags: [ai]
+      summary: Analyze food photo using AI vision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhotoAnalyzeInput"
+      responses:
+        "200":
+          description: Identified food
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoAnalyzeResult"
+
+  /anthropic/conversations:
+    get:
+      operationId: listAnthropicConversations
+      tags: [anthropic]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnthropicConversation"
+    post:
+      operationId: createAnthropicConversation
+      tags: [anthropic]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnthropicConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicConversation"
+
+  /anthropic/conversations/{id}:
+    get:
+      operationId: getAnthropicConversation
+      tags: [anthropic]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+    delete:
+      operationId: deleteAnthropicConversation
+      tags: [anthropic]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+
+  /anthropic/conversations/{id}/messages:
+    get:
+      operationId: listAnthropicMessages
+      tags: [anthropic]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnthropicMessage"
+    post:
+      operationId: sendAnthropicMessage
+      tags: [anthropic]
+      summary: Send a message and receive an AI response (SSE stream)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnthropicMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant response chunks
+          content:
+            text/event-stream: {}
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +616,790 @@ components:
       required:
         - status
 
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        clerkId:
+          type: string
+        email:
+          type: string
+        nameAr:
+          type: string
+        nameEn:
+          type: ["string", "null"]
+        gender:
+          type: string
+        birthDate:
+          type: string
+        heightCm:
+          type: number
+        weightKg:
+          type: number
+        goalType:
+          type: string
+        activityLevel:
+          type: string
+        subscriptionTier:
+          type: string
+        diabetesMode:
+          type: boolean
+        anemiaMode:
+          type: boolean
+        ramadanMode:
+          type: boolean
+        country:
+          type: string
+        dialect:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - clerkId
+        - email
+        - nameAr
+        - gender
+        - birthDate
+        - heightCm
+        - weightKg
+        - goalType
+        - activityLevel
+        - subscriptionTier
+        - diabetesMode
+        - anemiaMode
+        - ramadanMode
+        - country
+        - dialect
+        - createdAt
+
+    UserUpdate:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        weightKg:
+          type: number
+        heightCm:
+          type: number
+        goalType:
+          type: string
+        activityLevel:
+          type: string
+        diabetesMode:
+          type: boolean
+        anemiaMode:
+          type: boolean
+        ramadanMode:
+          type: boolean
+        country:
+          type: string
+        dialect:
+          type: string
+
+    OnboardInput:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        gender:
+          type: string
+        birthDate:
+          type: string
+        heightCm:
+          type: number
+        weightKg:
+          type: number
+        goalType:
+          type: string
+        activityLevel:
+          type: string
+        country:
+          type: string
+        dialect:
+          type: string
+        diabetesMode:
+          type: boolean
+        anemiaMode:
+          type: boolean
+        ramadanMode:
+          type: boolean
+      required:
+        - nameAr
+        - gender
+        - birthDate
+        - heightCm
+        - weightKg
+        - goalType
+        - activityLevel
+        - country
+        - dialect
+
+    DailyTargets:
+      type: object
+      properties:
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        waterMl:
+          type: number
+        ironMg:
+          type: number
+        bmr:
+          type: number
+        tdee:
+          type: number
+      required:
+        - calories
+        - protein
+        - carbs
+        - fat
+        - waterMl
+        - ironMg
+        - bmr
+        - tdee
+
+    WeeklyReport:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayStats"
+        averages:
+          $ref: "#/components/schemas/NutritionTotals"
+        topFoods:
+          type: array
+          items:
+            type: string
+        mostDeficient:
+          type: array
+          items:
+            type: string
+      required:
+        - days
+        - averages
+        - topFoods
+        - mostDeficient
+
+    DayStats:
+      type: object
+      properties:
+        date:
+          type: string
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        iron:
+          type: number
+        waterMl:
+          type: number
+        mealCount:
+          type: integer
+      required:
+        - date
+        - calories
+        - protein
+        - carbs
+        - fat
+        - iron
+        - waterMl
+        - mealCount
+
+    FoodItem:
+      type: object
+      properties:
+        id:
+          type: string
+        nameAr:
+          type: string
+        nameEn:
+          type: ["string", "null"]
+        category:
+          type: string
+        cuisine:
+          type: string
+        caloriesPer100g:
+          type: number
+        proteinPer100g:
+          type: number
+        carbsPer100g:
+          type: number
+        fatPer100g:
+          type: number
+        fiberPer100g:
+          type: number
+        ironMgPer100g:
+          type: number
+        glycemicIndex:
+          type: ["integer", "null"]
+        isHalal:
+          type: string
+        commonPortions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Portion"
+        isVerified:
+          type: boolean
+      required:
+        - id
+        - nameAr
+        - category
+        - cuisine
+        - caloriesPer100g
+        - proteinPer100g
+        - carbsPer100g
+        - fatPer100g
+        - fiberPer100g
+        - ironMgPer100g
+        - isHalal
+        - commonPortions
+        - isVerified
+
+    Portion:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: ["string", "null"]
+        grams:
+          type: number
+      required:
+        - nameAr
+        - grams
+
+    FoodCategory:
+      type: object
+      properties:
+        key:
+          type: string
+        labelAr:
+          type: string
+        labelEn:
+          type: string
+      required:
+        - key
+        - labelAr
+        - labelEn
+
+    MealInput:
+      type: object
+      properties:
+        mealType:
+          type: string
+        loggedAt:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealItemInput"
+        isRamadanMeal:
+          type: boolean
+        ramadanMealType:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+      required:
+        - mealType
+        - items
+
+    MealItemInput:
+      type: object
+      properties:
+        foodItemId:
+          type: string
+        portionNameAr:
+          type: string
+        portionGrams:
+          type: number
+      required:
+        - foodItemId
+        - portionNameAr
+        - portionGrams
+
+    MealUpdate:
+      type: object
+      properties:
+        mealType:
+          type: string
+        notes:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealItemInput"
+
+    Meal:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        mealType:
+          type: string
+        loggedAt:
+          type: string
+          format: date-time
+        isRamadanMeal:
+          type: boolean
+        ramadanMealType:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        totalCalories:
+          type: number
+        totalProtein:
+          type: number
+        totalCarbs:
+          type: number
+        totalFat:
+          type: number
+        totalIron:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealItemDetail"
+      required:
+        - id
+        - userId
+        - mealType
+        - loggedAt
+        - isRamadanMeal
+        - totalCalories
+        - totalProtein
+        - totalCarbs
+        - totalFat
+        - totalIron
+        - items
+
+    MealItemDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        foodItemId:
+          type: string
+        foodNameAr:
+          type: string
+        portionNameAr:
+          type: string
+        portionGrams:
+          type: number
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        iron:
+          type: number
+      required:
+        - id
+        - foodItemId
+        - foodNameAr
+        - portionNameAr
+        - portionGrams
+        - calories
+        - protein
+        - carbs
+        - fat
+        - iron
+
+    TodayMealsSummary:
+      type: object
+      properties:
+        meals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Meal"
+        totals:
+          $ref: "#/components/schemas/NutritionTotals"
+        targets:
+          $ref: "#/components/schemas/DailyTargets"
+        remaining:
+          $ref: "#/components/schemas/NutritionTotals"
+        waterMl:
+          type: number
+        waterTargetMl:
+          type: number
+      required:
+        - meals
+        - totals
+        - targets
+        - remaining
+        - waterMl
+        - waterTargetMl
+
+    NutritionTotals:
+      type: object
+      properties:
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        iron:
+          type: number
+      required:
+        - calories
+        - protein
+        - carbs
+        - fat
+        - iron
+
+    MealHistoryPage:
+      type: object
+      properties:
+        meals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Meal"
+        page:
+          type: integer
+        total:
+          type: integer
+      required:
+        - meals
+        - page
+        - total
+
+    WaterLogInput:
+      type: object
+      properties:
+        amountMl:
+          type: integer
+      required:
+        - amountMl
+
+    WaterStatus:
+      type: object
+      properties:
+        totalMl:
+          type: integer
+        targetMl:
+          type: integer
+        percentComplete:
+          type: number
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/WaterLog"
+      required:
+        - totalMl
+        - targetMl
+        - percentComplete
+        - logs
+
+    WaterLog:
+      type: object
+      properties:
+        id:
+          type: string
+        amountMl:
+          type: integer
+        loggedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - amountMl
+        - loggedAt
+
+    IronStatus:
+      type: object
+      properties:
+        totalMg:
+          type: number
+        targetMg:
+          type: number
+        percentComplete:
+          type: number
+        teaWarning:
+          type: boolean
+        teaWarningMessage:
+          type: ["string", "null"]
+      required:
+        - totalMg
+        - targetMg
+        - percentComplete
+        - teaWarning
+
+    Supplement:
+      type: object
+      properties:
+        id:
+          type: string
+        nameAr:
+          type: string
+        nameEn:
+          type: ["string", "null"]
+        interactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupplementInteraction"
+      required:
+        - id
+        - nameAr
+        - interactions
+
+    SupplementInteraction:
+      type: object
+      properties:
+        foodOrDrink:
+          type: string
+        effect:
+          type: string
+        severity:
+          type: string
+      required:
+        - foodOrDrink
+        - effect
+        - severity
+
+    BloodSugarInput:
+      type: object
+      properties:
+        valueMmol:
+          type: number
+        measureTime:
+          type: string
+      required:
+        - valueMmol
+        - measureTime
+
+    BloodSugarLog:
+      type: object
+      properties:
+        id:
+          type: string
+        valueMmol:
+          type: number
+        measureTime:
+          type: string
+        loggedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - valueMmol
+        - measureTime
+        - loggedAt
+
+    RamadanStatus:
+      type: object
+      properties:
+        isRamadan:
+          type: boolean
+        iftarTime:
+          type: ["string", "null"]
+        suhoorTime:
+          type: ["string", "null"]
+        countdown:
+          type: ["string", "null"]
+        hijriDate:
+          type: ["string", "null"]
+      required:
+        - isRamadan
+
+    Challenge:
+      type: object
+      properties:
+        id:
+          type: string
+        nameAr:
+          type: string
+        descriptionAr:
+          type: string
+        type:
+          type: string
+        durationDays:
+          type: integer
+        targetValue:
+          type: number
+        isRamadan:
+          type: boolean
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        participantCount:
+          type: integer
+        userProgress:
+          type: ["number", "null"]
+        userJoined:
+          type: boolean
+      required:
+        - id
+        - nameAr
+        - descriptionAr
+        - type
+        - durationDays
+        - targetValue
+        - isRamadan
+        - startsAt
+        - endsAt
+        - participantCount
+        - userJoined
+
+    AiChatInput:
+      type: object
+      properties:
+        message:
+          type: string
+        conversationId:
+          type: ["string", "null"]
+      required:
+        - message
+
+    PhotoAnalyzeInput:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+        mimeType:
+          type: string
+      required:
+        - imageBase64
+        - mimeType
+
+    PhotoAnalyzeResult:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: ["string", "null"]
+        estimatedGrams:
+          type: number
+        cuisine:
+          type: string
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        confidence:
+          type: number
+        notes:
+          type: ["string", "null"]
+        matchedFoodId:
+          type: ["string", "null"]
+      required:
+        - nameAr
+        - estimatedGrams
+        - cuisine
+        - calories
+        - protein
+        - carbs
+        - fat
+        - confidence
+
+    AnthropicConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+
+    AnthropicMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+
+    AnthropicConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+
+    AnthropicMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+
+    AnthropicConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnthropicMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+
+    AnthropicError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
