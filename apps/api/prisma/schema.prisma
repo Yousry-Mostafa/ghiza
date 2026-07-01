@@ -1,0 +1,619 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                String    @id @default(cuid())
+  clerkId           String    @unique
+  email             String    @unique
+  nameAr            String
+  nameEn            String?
+  gender            Gender
+  birthDate         DateTime
+  heightCm          Float
+  weightKg          Float
+  goalType          GoalType
+  activityLevel     ActivityLevel
+  subscriptionTier  SubTier   @default(FREE)
+  diabetesMode      Boolean   @default(false)
+  anemiaMode        Boolean   @default(false)
+  ramadanMode       Boolean   @default(false)
+  country           Country   @default(EGYPT)
+  dialect           Dialect   @default(EGYPTIAN)
+  expoPushToken     String?
+  activeSplitId     String?
+  createdAt         DateTime  @default(now())
+  meals             Meal[]
+  waterLogs         WaterLog[]
+  weightLogs        WeightLog[]
+  moodLogs          MoodLog[]
+  supplementLogs    SupplementLog[]
+  bloodSugarLogs    BloodSugarLog[]
+  familyGroup       FamilyGroup?  @relation(fields: [familyGroupId], references: [id])
+  familyGroupId     String?
+  aiConversations   AiConversation[]
+  dietitianSessions DietitianSession[]
+  challenges        ChallengeParticipant[]
+  workoutLogs       WorkoutLog[]
+  splitSchedule      UserSplitSchedule?
+  exerciseWeightLogs ExerciseWeightLog[]
+  exerciseProgressions ExerciseProgression[]
+  workoutSessions    WorkoutSession[]
+}
+
+model FoodItem {
+  id                String    @id @default(cuid())
+  nameAr            String
+  nameEn            String?
+  category          FoodCategory
+  cuisine           Cuisine
+  caloriesPer100g   Float
+  proteinPer100g    Float
+  carbsPer100g      Float
+  fatPer100g        Float
+  fiberPer100g      Float
+  sugarPer100g      Float
+  ironMgPer100g     Float
+  calciumMgPer100g  Float
+  vitaminCMgPer100g Float
+  vitaminDMcgPer100g Float
+  folateUgPer100g   Float
+  sodiumMgPer100g   Float
+  glycemicIndex     Int?
+  isHalal           HalalStatus @default(HALAL)
+  isVerified        Boolean   @default(false)
+  verifiedBy        String?
+  commonPortions    Json
+  imageUrl          String?
+  barcode           String?
+  restaurant        String?
+  country           Country?
+  mealItems         MealItem[]
+  createdAt         DateTime  @default(now())
+}
+
+model Meal {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  mealType        MealType
+  loggedAt        DateTime  @default(now())
+  isSharedPlate   Boolean   @default(false)
+  sharedWith      Json?
+  isRamadanMeal   Boolean   @default(false)
+  ramadanMealType RamadanMealType?
+  photoUrl        String?
+  aiDetected      Boolean   @default(false)
+  notes           String?
+  moodBefore      Int?
+  energyAfter     Int?
+  items           MealItem[]
+  totalCalories   Float     @default(0)
+  totalProtein    Float     @default(0)
+  totalCarbs      Float     @default(0)
+  totalFat        Float     @default(0)
+  totalIron       Float     @default(0)
+}
+
+model MealItem {
+  id              String    @id @default(cuid())
+  mealId          String
+  meal            Meal      @relation(fields: [mealId], references: [id])
+  foodItemId      String
+  foodItem        FoodItem  @relation(fields: [foodItemId], references: [id])
+  portionNameAr   String
+  portionGrams    Float
+  calories        Float
+  protein         Float
+  carbs           Float
+  fat             Float
+  iron            Float
+}
+
+model WaterLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  amountMl  Int
+  loggedAt  DateTime @default(now())
+  isRamadan Boolean  @default(false)
+}
+
+model WeightLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  weightKg  Float
+  loggedAt  DateTime @default(now())
+  notes     String?
+}
+
+model MoodLog {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  mood         Int
+  energy       Int
+  loggedAt     DateTime @default(now())
+  linkedMealId String?
+}
+
+model BloodSugarLog {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id])
+  valueMmol    Float
+  measureTime  MeasureTime
+  loggedAt     DateTime    @default(now())
+  linkedMealId String?
+}
+
+model SupplementLog {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+  supplementId String
+  supplement   Supplement @relation(fields: [supplementId], references: [id])
+  dosage       Float
+  unit         String
+  loggedAt     DateTime   @default(now())
+}
+
+model Supplement {
+  id            String             @id @default(cuid())
+  nameAr        String
+  nameEn        String
+  category      SupplementCategory
+  descriptionAr String
+  benefitsAr    String[]
+  dosageAr      String
+  warningsAr    String[]
+  halalStatus   HalalStatus        @default(HALAL)
+  imageUrl      String?
+  buyLinks      BuyLink[]
+  interactions  Json
+  isVerified    Boolean            @default(false)
+  createdAt     DateTime           @default(now())
+  logs          SupplementLog[]
+}
+
+model BuyLink {
+  id           String     @id @default(cuid())
+  supplementId String
+  supplement   Supplement @relation(fields: [supplementId], references: [id])
+  storeName    String
+  url          String
+  priceEGP     Float?
+  isAvailable  Boolean    @default(true)
+  country      Country    @default(EGYPT)
+}
+
+model GymSplit {
+  id            String     @id @default(cuid())
+  nameAr        String
+  nameEn        String
+  descriptionAr String
+  level         FitnessLevel
+  daysPerWeek   Int
+  goalType      GoalType[]
+  days          SplitDay[]
+  schedules     UserSplitSchedule[]
+  createdAt     DateTime   @default(now())
+}
+
+model SplitDay {
+  id          String          @id @default(cuid())
+  splitId     String
+  split       GymSplit        @relation(fields: [splitId], references: [id])
+  dayNumber   Int
+  nameAr      String
+  nameEn      String
+  muscleGroups String[]
+  exercises   SplitExercise[]
+  workoutLogs WorkoutLog[]
+  exerciseWeightLogs ExerciseWeightLog[]
+  workoutSessions    WorkoutSession[]
+}
+
+model Exercise {
+  id               String          @id @default(cuid())
+  nameAr           String
+  nameEn           String
+  muscleGroup      MuscleGroup
+  secondaryMuscles MuscleGroup[]
+  descriptionAr    String
+  instructionsAr   String[]
+  tipsAr           String[]
+  commonMistakesAr String[]
+  mediaItems       ExerciseMedia[]
+  splitExercises   SplitExercise[]
+  equipment        Equipment[]
+  difficulty       FitnessLevel
+  weightLogs       ExerciseWeightLog[]
+  progressions     ExerciseProgression[]
+  createdAt        DateTime        @default(now())
+}
+
+model ExerciseMedia {
+  id           String    @id @default(cuid())
+  exerciseId   String
+  exercise     Exercise  @relation(fields: [exerciseId], references: [id])
+  type         MediaType
+  url          String
+  thumbnailUrl String?
+  caption      String?
+  uploadedBy   String
+  createdAt    DateTime  @default(now())
+}
+
+model SplitExercise {
+  id          String   @id @default(cuid())
+  splitDayId  String
+  splitDay    SplitDay @relation(fields: [splitDayId], references: [id])
+  exerciseId  String
+  exercise    Exercise @relation(fields: [exerciseId], references: [id])
+  order       Int
+  sets        Int
+  repsOrStyle String
+  restSeconds Int?
+  notes       String?
+}
+
+model WorkoutLog {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  splitDayId  String
+  splitDay    SplitDay @relation(fields: [splitDayId], references: [id])
+  completedAt DateTime @default(now())
+  notes       String?
+}
+
+model FamilyGroup {
+  id        String   @id @default(cuid())
+  nameAr    String
+  members   User[]
+  createdAt DateTime @default(now())
+}
+
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  messages  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Dietitian {
+  id              String             @id @default(cuid())
+  nameAr          String
+  nameEn          String?
+  bio             String
+  specialties     String[]
+  country         Country
+  pricePerSession Float
+  rating          Float              @default(0)
+  totalSessions   Int                @default(0)
+  imageUrl        String?
+  isVerified      Boolean            @default(false)
+  sessions        DietitianSession[]
+}
+
+model DietitianSession {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  dietitianId     String
+  dietitian       Dietitian     @relation(fields: [dietitianId], references: [id])
+  scheduledAt     DateTime
+  status          SessionStatus @default(PENDING)
+  notes           String?
+  stripePaymentId String?
+  createdAt       DateTime      @default(now())
+}
+
+model Challenge {
+  id            String                 @id @default(cuid())
+  nameAr        String
+  descriptionAr String
+  type          ChallengeType
+  durationDays  Int
+  targetValue   Float
+  isRamadan     Boolean                @default(false)
+  startsAt      DateTime
+  endsAt        DateTime
+  participants  ChallengeParticipant[]
+  createdAt     DateTime               @default(now())
+}
+
+model ChallengeParticipant {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+  challengeId  String
+  challenge    Challenge @relation(fields: [challengeId], references: [id])
+  currentValue Float     @default(0)
+  joinedAt     DateTime  @default(now())
+}
+
+model GroceryList {
+  id        String   @id @default(cuid())
+  userId    String
+  items     Json
+  weekOf    DateTime
+  createdAt DateTime @default(now())
+}
+
+model AdminUser {
+  id          String            @id @default(cuid())
+  clerkId     String            @unique
+  email       String            @unique
+  nameAr      String
+  permissions AdminPermission[]
+  createdAt   DateTime          @default(now())
+  activityLog AdminLog[]
+}
+
+model AdminLog {
+  id         String    @id @default(cuid())
+  adminId    String
+  admin      AdminUser @relation(fields: [adminId], references: [id])
+  action     String
+  targetType String
+  targetId   String
+  details    Json?
+  createdAt  DateTime  @default(now())
+}
+
+model UserSplitSchedule {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id])
+  splitId         String
+  split           GymSplit  @relation(fields: [splitId], references: [id])
+  startDate       DateTime  @default(now())
+  restDays        Int[]     // day of week numbers that are rest days (0=Sunday, 6=Saturday)
+  notifyTime      String    // "HH:MM" e.g. "08:00" — time to send daily workout notification
+  notifyEnabled   Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model ExerciseWeightLog {
+  id               String          @id @default(cuid())
+  userId           String
+  user             User            @relation(fields: [userId], references: [id])
+  exerciseId       String
+  exercise         Exercise        @relation(fields: [exerciseId], references: [id])
+  splitDayId       String?
+  splitDay         SplitDay?       @relation(fields: [splitDayId], references: [id])
+  weightKg         Float           // weight used in this set
+  reps             Int             // reps completed
+  sets             Int             // sets completed
+  toFailure        Boolean         @default(true)
+  rpe              Int?            // Rate of Perceived Exertion 1-10
+  notes            String?         // user notes like "felt easy" / "form broke"
+  loggedAt         DateTime        @default(now())
+  workoutSessionId String?
+  workoutSession   WorkoutSession? @relation(fields: [workoutSessionId], references: [id])
+}
+
+model ExerciseProgression {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id])
+  exerciseId         String
+  exercise           Exercise @relation(fields: [exerciseId], references: [id])
+  startingWeightKg   Float    // first ever logged weight
+  currentWeightKg    Float    // most recent logged weight
+  peakWeightKg       Float    // all time best
+  totalSessions      Int      @default(0)
+  weeklyProgressRate Float    @default(0) // average kg added per week
+  predictedWeights   Json     // {weeks: [{week: 4, predictedKg: X}, {week: 8, ...}, {week: 12, ...}, {week: 24, ...}]}
+  lastCalculated     DateTime @default(now())
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model WorkoutSession {
+  id           String              @id @default(cuid())
+  userId       String
+  user         User                @relation(fields: [userId], references: [id])
+  splitDayId   String
+  splitDay     SplitDay            @relation(fields: [splitDayId], references: [id])
+  startedAt    DateTime            @default(now())
+  completedAt  DateTime?
+  durationMins Int?
+  notes        String?
+  exerciseLogs ExerciseWeightLog[]
+  totalVolume  Float               @default(0) // sum of (weight × reps × sets)
+  mood         Int?                // 1-5 pre-workout mood
+  energy       Int?                // 1-5 post-workout energy
+}
+
+// ALL ENUMS
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum GoalType {
+  LOSE_WEIGHT
+  GAIN_MUSCLE
+  MAINTAIN
+  IMPROVE_HEALTH
+  RAMADAN_MANAGEMENT
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  ACTIVE
+  VERY_ACTIVE
+}
+
+enum SubTier {
+  FREE
+  STANDARD
+  PREMIUM
+}
+
+enum Country {
+  EGYPT
+  UAE
+  KSA
+  JORDAN
+  MOROCCO
+  OTHER
+}
+
+enum Dialect {
+  EGYPTIAN
+  GULF
+  LEVANTINE
+  MSA
+}
+
+enum FoodCategory {
+  GRAINS_LEGUMES
+  MEAT_POULTRY
+  SEAFOOD
+  VEGETABLES
+  FRUITS
+  DAIRY
+  SWEETS_DESSERTS
+  STREET_FOOD
+  BEVERAGES
+  CONDIMENTS
+  PROCESSED
+  FAST_FOOD
+}
+
+enum Cuisine {
+  EGYPTIAN
+  GULF
+  LEVANTINE
+  MOROCCAN
+  INTERNATIONAL
+}
+
+enum HalalStatus {
+  HALAL
+  HARAM
+  MASHBOOH
+  UNKNOWN
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+  SUHOOR
+  IFTAR
+}
+
+enum RamadanMealType {
+  IFTAR_STARTER
+  IFTAR_MAIN
+  IFTAR_DESSERT
+  SUHOOR
+}
+
+enum MeasureTime {
+  FASTING
+  BEFORE_MEAL
+  AFTER_MEAL
+  BEDTIME
+}
+
+enum SessionStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum ChallengeType {
+  WATER
+  CALORIES
+  PROTEIN
+  STEPS
+  RAMADAN_FAST
+}
+
+enum SupplementCategory {
+  PROTEIN
+  CREATINE
+  VITAMINS
+  MINERALS
+  FAT_BURNERS
+  PRE_WORKOUT
+  POST_WORKOUT
+  AMINO_ACIDS
+  OMEGA
+  PROBIOTICS
+  HERBS
+  WEIGHT_GAINERS
+  JOINT_SUPPORT
+  SLEEP_RECOVERY
+}
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  SHOULDERS_FRONT
+  SHOULDERS_LATERAL
+  SHOULDERS_REAR
+  BICEPS
+  TRICEPS
+  FOREARMS
+  QUADS
+  HAMSTRINGS
+  GLUTES
+  CALVES
+  ABS
+  TRAPS
+  LATS
+}
+
+enum Equipment {
+  BARBELL
+  DUMBBELL
+  CABLE
+  MACHINE
+  BODYWEIGHT
+  RESISTANCE_BAND
+  KETTLEBELL
+  SMITH_MACHINE
+  PULL_UP_BAR
+}
+
+enum MediaType {
+  PHOTO
+  VIDEO
+}
+
+enum FitnessLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum AdminPermission {
+  MANAGE_EXERCISES
+  MANAGE_SUPPLEMENTS
+  MANAGE_FOODS
+  MANAGE_USERS
+  MANAGE_SPLITS
+  MANAGE_CHALLENGES
+  VIEW_ANALYTICS
+  SUPER_ADMIN
+}

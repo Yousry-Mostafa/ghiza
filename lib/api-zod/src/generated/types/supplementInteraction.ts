@@ -5,9 +5,10 @@
  * Ghiza Arabic Nutrition Tracker API
  * OpenAPI spec version: 0.1.0
  */
+import type { SupplementInteractionSeverity } from './supplementInteractionSeverity';
 
 export interface SupplementInteraction {
-  foodOrDrink: string;
+  substance?: string;
   effect: string;
-  severity: string;
+  severity: SupplementInteractionSeverity;
 }

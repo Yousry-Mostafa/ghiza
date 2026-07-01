@@ -516,11 +516,29 @@ export const GetIronTodayResponse = zod.object({
 export const GetSupplementsResponseItem = zod.object({
   "id": zod.string(),
   "nameAr": zod.string(),
-  "nameEn": zod.string().nullish(),
+  "nameEn": zod.string(),
+  "category": zod.enum(['PROTEIN', 'CREATINE', 'VITAMINS', 'MINERALS', 'FAT_BURNERS', 'PRE_WORKOUT', 'POST_WORKOUT', 'AMINO_ACIDS', 'OMEGA', 'PROBIOTICS', 'HERBS', 'WEIGHT_GAINERS', 'JOINT_SUPPORT', 'SLEEP_RECOVERY']),
+  "descriptionAr": zod.string(),
+  "benefitsAr": zod.array(zod.string()),
+  "dosageAr": zod.string(),
+  "warningsAr": zod.array(zod.string()),
+  "halalStatus": zod.enum(['HALAL', 'HARAM', 'MASHBOOH', 'UNKNOWN']),
+  "imageUrl": zod.string().nullish(),
+  "isVerified": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "buyLinks": zod.array(zod.object({
+  "id": zod.string(),
+  "supplementId": zod.string(),
+  "storeName": zod.string(),
+  "url": zod.string(),
+  "priceEGP": zod.number().nullish(),
+  "isAvailable": zod.boolean(),
+  "country": zod.string()
+})),
   "interactions": zod.array(zod.object({
-  "foodOrDrink": zod.string(),
+  "substance": zod.string().optional(),
   "effect": zod.string(),
-  "severity": zod.string()
+  "severity": zod.enum(['none', 'low', 'medium', 'high', 'LOW', 'MEDIUM', 'HIGH'])
 }))
 })
 export const GetSupplementsResponse = zod.array(GetSupplementsResponseItem)
@@ -755,5 +773,1058 @@ export const SendAnthropicMessageBody = zod.object({
 })
 
 export const SendAnthropicMessageResponse = zod.unknown()
+
+
+/**
+ * @summary List all supplements with category filter
+ */
+export const GetSupplementsListQueryParams = zod.object({
+  "category": zod.coerce.string().optional()
+})
+
+export const GetSupplementsListResponseItem = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "category": zod.enum(['PROTEIN', 'CREATINE', 'VITAMINS', 'MINERALS', 'FAT_BURNERS', 'PRE_WORKOUT', 'POST_WORKOUT', 'AMINO_ACIDS', 'OMEGA', 'PROBIOTICS', 'HERBS', 'WEIGHT_GAINERS', 'JOINT_SUPPORT', 'SLEEP_RECOVERY']),
+  "descriptionAr": zod.string(),
+  "benefitsAr": zod.array(zod.string()),
+  "dosageAr": zod.string(),
+  "warningsAr": zod.array(zod.string()),
+  "halalStatus": zod.enum(['HALAL', 'HARAM', 'MASHBOOH', 'UNKNOWN']),
+  "imageUrl": zod.string().nullish(),
+  "isVerified": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "buyLinks": zod.array(zod.object({
+  "id": zod.string(),
+  "supplementId": zod.string(),
+  "storeName": zod.string(),
+  "url": zod.string(),
+  "priceEGP": zod.number().nullish(),
+  "isAvailable": zod.boolean(),
+  "country": zod.string()
+})),
+  "interactions": zod.array(zod.object({
+  "substance": zod.string().optional(),
+  "effect": zod.string(),
+  "severity": zod.enum(['none', 'low', 'medium', 'high', 'LOW', 'MEDIUM', 'HIGH'])
+}))
+})
+export const GetSupplementsListResponse = zod.array(GetSupplementsListResponseItem)
+
+
+/**
+ * @summary Get full supplement detail with interactions and buy links
+ */
+export const GetSupplementDetailParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetSupplementDetailResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "category": zod.enum(['PROTEIN', 'CREATINE', 'VITAMINS', 'MINERALS', 'FAT_BURNERS', 'PRE_WORKOUT', 'POST_WORKOUT', 'AMINO_ACIDS', 'OMEGA', 'PROBIOTICS', 'HERBS', 'WEIGHT_GAINERS', 'JOINT_SUPPORT', 'SLEEP_RECOVERY']),
+  "descriptionAr": zod.string(),
+  "benefitsAr": zod.array(zod.string()),
+  "dosageAr": zod.string(),
+  "warningsAr": zod.array(zod.string()),
+  "halalStatus": zod.enum(['HALAL', 'HARAM', 'MASHBOOH', 'UNKNOWN']),
+  "imageUrl": zod.string().nullish(),
+  "isVerified": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "buyLinks": zod.array(zod.object({
+  "id": zod.string(),
+  "supplementId": zod.string(),
+  "storeName": zod.string(),
+  "url": zod.string(),
+  "priceEGP": zod.number().nullish(),
+  "isAvailable": zod.boolean(),
+  "country": zod.string()
+})),
+  "interactions": zod.array(zod.object({
+  "substance": zod.string().optional(),
+  "effect": zod.string(),
+  "severity": zod.enum(['none', 'low', 'medium', 'high', 'LOW', 'MEDIUM', 'HIGH'])
+}))
+})
+
+
+/**
+ * @summary Filter supplements by category
+ */
+export const GetSupplementsByCategoryParams = zod.object({
+  "category": zod.coerce.string()
+})
+
+export const GetSupplementsByCategoryResponseItem = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "category": zod.enum(['PROTEIN', 'CREATINE', 'VITAMINS', 'MINERALS', 'FAT_BURNERS', 'PRE_WORKOUT', 'POST_WORKOUT', 'AMINO_ACIDS', 'OMEGA', 'PROBIOTICS', 'HERBS', 'WEIGHT_GAINERS', 'JOINT_SUPPORT', 'SLEEP_RECOVERY']),
+  "descriptionAr": zod.string(),
+  "benefitsAr": zod.array(zod.string()),
+  "dosageAr": zod.string(),
+  "warningsAr": zod.array(zod.string()),
+  "halalStatus": zod.enum(['HALAL', 'HARAM', 'MASHBOOH', 'UNKNOWN']),
+  "imageUrl": zod.string().nullish(),
+  "isVerified": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "buyLinks": zod.array(zod.object({
+  "id": zod.string(),
+  "supplementId": zod.string(),
+  "storeName": zod.string(),
+  "url": zod.string(),
+  "priceEGP": zod.number().nullish(),
+  "isAvailable": zod.boolean(),
+  "country": zod.string()
+})),
+  "interactions": zod.array(zod.object({
+  "substance": zod.string().optional(),
+  "effect": zod.string(),
+  "severity": zod.enum(['none', 'low', 'medium', 'high', 'LOW', 'MEDIUM', 'HIGH'])
+}))
+})
+export const GetSupplementsByCategoryResponse = zod.array(GetSupplementsByCategoryResponseItem)
+
+
+/**
+ * @summary Compare up to 3 supplements side by side
+ */
+export const CompareSupplementsQueryParams = zod.object({
+  "ids": zod.coerce.string()
+})
+
+export const CompareSupplementsResponseItem = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "category": zod.enum(['PROTEIN', 'CREATINE', 'VITAMINS', 'MINERALS', 'FAT_BURNERS', 'PRE_WORKOUT', 'POST_WORKOUT', 'AMINO_ACIDS', 'OMEGA', 'PROBIOTICS', 'HERBS', 'WEIGHT_GAINERS', 'JOINT_SUPPORT', 'SLEEP_RECOVERY']),
+  "descriptionAr": zod.string(),
+  "benefitsAr": zod.array(zod.string()),
+  "dosageAr": zod.string(),
+  "warningsAr": zod.array(zod.string()),
+  "halalStatus": zod.enum(['HALAL', 'HARAM', 'MASHBOOH', 'UNKNOWN']),
+  "imageUrl": zod.string().nullish(),
+  "isVerified": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "buyLinks": zod.array(zod.object({
+  "id": zod.string(),
+  "supplementId": zod.string(),
+  "storeName": zod.string(),
+  "url": zod.string(),
+  "priceEGP": zod.number().nullish(),
+  "isAvailable": zod.boolean(),
+  "country": zod.string()
+})),
+  "interactions": zod.array(zod.object({
+  "substance": zod.string().optional(),
+  "effect": zod.string(),
+  "severity": zod.enum(['none', 'low', 'medium', 'high', 'LOW', 'MEDIUM', 'HIGH'])
+}))
+})
+export const CompareSupplementsResponse = zod.array(CompareSupplementsResponseItem)
+
+
+/**
+ * @summary Get AI Stack recommendations based on goal and budget
+ */
+export const GetSupplementStackRecommendationQueryParams = zod.object({
+  "goal": zod.coerce.string(),
+  "budget": zod.coerce.string().optional()
+})
+
+export const GetSupplementStackRecommendationResponse = zod.object({
+  "recommendation": zod.string()
+})
+
+
+/**
+ * @summary List all splits with level and days filter
+ */
+export const GetGymSplitsListQueryParams = zod.object({
+  "level": zod.coerce.string().optional(),
+  "daysPerWeek": zod.coerce.number().optional()
+})
+
+export const GetGymSplitsListResponseItem = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "descriptionAr": zod.string(),
+  "level": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "daysPerWeek": zod.number(),
+  "goalType": zod.array(zod.string()),
+  "createdAt": zod.coerce.date(),
+  "days": zod.array(zod.object({
+  "id": zod.string(),
+  "splitId": zod.string(),
+  "dayNumber": zod.number(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroups": zod.array(zod.string()),
+  "exercises": zod.array(zod.object({
+  "id": zod.string(),
+  "splitDayId": zod.string(),
+  "exerciseId": zod.string(),
+  "exercise": zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "mediaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "createdAt": zod.coerce.date()
+}),
+  "order": zod.number(),
+  "sets": zod.number(),
+  "repsOrStyle": zod.string(),
+  "restSeconds": zod.number().nullish(),
+  "notes": zod.string().nullish()
+}))
+})).optional()
+})
+export const GetGymSplitsListResponse = zod.array(GetGymSplitsListResponseItem)
+
+
+/**
+ * @summary Get AI Gym Split recommendation
+ */
+export const RecommendGymSplitQueryParams = zod.object({
+  "goal": zod.coerce.string(),
+  "activityLevel": zod.coerce.string(),
+  "daysPerWeek": zod.coerce.number()
+})
+
+export const RecommendGymSplitResponse = zod.object({
+  "recommendedSplitId": zod.string(),
+  "explanation": zod.string()
+})
+
+
+/**
+ * @summary Log workout completion for a split day
+ */
+export const LogWorkoutProgressBody = zod.object({
+  "splitId": zod.string(),
+  "splitDayId": zod.string(),
+  "dayNumber": zod.number()
+})
+
+export const LogWorkoutProgressResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
+ * @summary Get user's current workout streak and monthly completion rate
+ */
+export const GetWorkoutStreakResponse = zod.object({
+  "streakDays": zod.number(),
+  "completionRate": zod.number()
+})
+
+
+/**
+ * @summary Get full split details with days and exercises
+ */
+export const GetGymSplitDetailParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetGymSplitDetailResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "descriptionAr": zod.string(),
+  "level": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "daysPerWeek": zod.number(),
+  "goalType": zod.array(zod.string()),
+  "createdAt": zod.coerce.date(),
+  "days": zod.array(zod.object({
+  "id": zod.string(),
+  "splitId": zod.string(),
+  "dayNumber": zod.number(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroups": zod.array(zod.string()),
+  "exercises": zod.array(zod.object({
+  "id": zod.string(),
+  "splitDayId": zod.string(),
+  "exerciseId": zod.string(),
+  "exercise": zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "mediaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "createdAt": zod.coerce.date()
+}),
+  "order": zod.number(),
+  "sets": zod.number(),
+  "repsOrStyle": zod.string(),
+  "restSeconds": zod.number().nullish(),
+  "notes": zod.string().nullish()
+}))
+})).optional()
+})
+
+
+/**
+ * @summary Get split day exercises details
+ */
+export const GetGymSplitDayDetailParams = zod.object({
+  "id": zod.coerce.string(),
+  "dayNumber": zod.coerce.number()
+})
+
+export const GetGymSplitDayDetailResponse = zod.object({
+  "id": zod.string(),
+  "splitId": zod.string(),
+  "dayNumber": zod.number(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroups": zod.array(zod.string()),
+  "exercises": zod.array(zod.object({
+  "id": zod.string(),
+  "splitDayId": zod.string(),
+  "exerciseId": zod.string(),
+  "exercise": zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "mediaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "createdAt": zod.coerce.date()
+}),
+  "order": zod.number(),
+  "sets": zod.number(),
+  "repsOrStyle": zod.string(),
+  "restSeconds": zod.number().nullish(),
+  "notes": zod.string().nullish()
+}))
+})
+
+
+/**
+ * @summary List all exercises with muscle group filter
+ */
+export const GetExercisesListQueryParams = zod.object({
+  "muscleGroup": zod.coerce.string().optional()
+})
+
+export const GetExercisesListResponseItem = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "mediaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "createdAt": zod.coerce.date()
+})
+export const GetExercisesListResponse = zod.array(GetExercisesListResponseItem)
+
+
+/**
+ * @summary Get full exercise details with media
+ */
+export const GetExerciseDetailParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetExerciseDetailResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "mediaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get all exercises for a muscle group
+ */
+export const GetExercisesByMuscleGroupParams = zod.object({
+  "group": zod.coerce.string()
+})
+
+export const GetExercisesByMuscleGroupResponseItem = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "mediaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "createdAt": zod.coerce.date()
+})
+export const GetExercisesByMuscleGroupResponse = zod.array(GetExercisesByMuscleGroupResponseItem)
+
+
+/**
+ * @summary List all photos and videos for exercise
+ */
+export const GetExerciseMediaListParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetExerciseMediaListResponseItem = zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const GetExerciseMediaListResponse = zod.array(GetExerciseMediaListResponseItem)
+
+
+/**
+ * @summary Get platform dashboard stats
+ */
+export const GetAdminDashboardStatsResponse = zod.object({
+  "totalUsers": zod.number(),
+  "activeSubscriptions": zod.number(),
+  "dailyActiveUsers": zod.number(),
+  "totalMealsLogged": zod.number(),
+  "revenueThisMonth": zod.number()
+})
+
+
+/**
+ * @summary Upload exercise photo or video
+ */
+export const UploadExerciseMediaParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UploadExerciseMediaBody = zod.object({
+  "file": zod.instanceof(File),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "caption": zod.string().optional()
+})
+
+export const UploadExerciseMediaResponse = zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete media from S3 and DB
+ */
+export const DeleteExerciseMediaParams = zod.object({
+  "mediaId": zod.coerce.string()
+})
+
+export const DeleteExerciseMediaResponse = zod.void()
+
+
+/**
+ * @summary Update supplement buy links
+ */
+export const UpdateSupplementBuyLinksParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateSupplementBuyLinksBody = zod.object({
+  "links": zod.array(zod.object({
+  "storeName": zod.string(),
+  "url": zod.string(),
+  "priceEGP": zod.number().nullish(),
+  "isAvailable": zod.boolean()
+}))
+})
+
+export const UpdateSupplementBuyLinksResponseItem = zod.object({
+  "id": zod.string(),
+  "supplementId": zod.string(),
+  "storeName": zod.string(),
+  "url": zod.string(),
+  "priceEGP": zod.number().nullish(),
+  "isAvailable": zod.boolean(),
+  "country": zod.string()
+})
+export const UpdateSupplementBuyLinksResponse = zod.array(UpdateSupplementBuyLinksResponseItem)
+
+
+/**
+ * @summary Create new supplement
+ */
+export const CreateSupplementBody = zod.object({
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "category": zod.enum(['PROTEIN', 'CREATINE', 'VITAMINS', 'MINERALS', 'FAT_BURNERS', 'PRE_WORKOUT', 'POST_WORKOUT', 'AMINO_ACIDS', 'OMEGA', 'PROBIOTICS', 'HERBS', 'WEIGHT_GAINERS', 'JOINT_SUPPORT', 'SLEEP_RECOVERY']),
+  "descriptionAr": zod.string(),
+  "benefitsAr": zod.array(zod.string()),
+  "dosageAr": zod.string(),
+  "warningsAr": zod.array(zod.string()),
+  "halalStatus": zod.enum(['HALAL', 'HARAM', 'MASHBOOH', 'UNKNOWN']),
+  "imageUrl": zod.string().optional(),
+  "interactions": zod.array(zod.object({
+  "substance": zod.string().optional(),
+  "effect": zod.string(),
+  "severity": zod.enum(['none', 'low', 'medium', 'high', 'LOW', 'MEDIUM', 'HIGH'])
+}))
+})
+
+export const CreateSupplementResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "category": zod.enum(['PROTEIN', 'CREATINE', 'VITAMINS', 'MINERALS', 'FAT_BURNERS', 'PRE_WORKOUT', 'POST_WORKOUT', 'AMINO_ACIDS', 'OMEGA', 'PROBIOTICS', 'HERBS', 'WEIGHT_GAINERS', 'JOINT_SUPPORT', 'SLEEP_RECOVERY']),
+  "descriptionAr": zod.string(),
+  "benefitsAr": zod.array(zod.string()),
+  "dosageAr": zod.string(),
+  "warningsAr": zod.array(zod.string()),
+  "halalStatus": zod.enum(['HALAL', 'HARAM', 'MASHBOOH', 'UNKNOWN']),
+  "imageUrl": zod.string().nullish(),
+  "isVerified": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "buyLinks": zod.array(zod.object({
+  "id": zod.string(),
+  "supplementId": zod.string(),
+  "storeName": zod.string(),
+  "url": zod.string(),
+  "priceEGP": zod.number().nullish(),
+  "isAvailable": zod.boolean(),
+  "country": zod.string()
+})),
+  "interactions": zod.array(zod.object({
+  "substance": zod.string().optional(),
+  "effect": zod.string(),
+  "severity": zod.enum(['none', 'low', 'medium', 'high', 'LOW', 'MEDIUM', 'HIGH'])
+}))
+})
+
+
+/**
+ * @summary Update supplement info
+ */
+export const UpdateSupplementParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateSupplementBody = zod.object({
+  "nameAr": zod.string().optional(),
+  "nameEn": zod.string().optional(),
+  "category": zod.enum(['PROTEIN', 'CREATINE', 'VITAMINS', 'MINERALS', 'FAT_BURNERS', 'PRE_WORKOUT', 'POST_WORKOUT', 'AMINO_ACIDS', 'OMEGA', 'PROBIOTICS', 'HERBS', 'WEIGHT_GAINERS', 'JOINT_SUPPORT', 'SLEEP_RECOVERY']).optional(),
+  "descriptionAr": zod.string().optional(),
+  "benefitsAr": zod.array(zod.string()).optional(),
+  "dosageAr": zod.string().optional(),
+  "warningsAr": zod.array(zod.string()).optional(),
+  "halalStatus": zod.enum(['HALAL', 'HARAM', 'MASHBOOH', 'UNKNOWN']).optional(),
+  "imageUrl": zod.string().optional(),
+  "interactions": zod.array(zod.object({
+  "substance": zod.string().optional(),
+  "effect": zod.string(),
+  "severity": zod.enum(['none', 'low', 'medium', 'high', 'LOW', 'MEDIUM', 'HIGH'])
+})).optional()
+})
+
+export const UpdateSupplementResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "category": zod.enum(['PROTEIN', 'CREATINE', 'VITAMINS', 'MINERALS', 'FAT_BURNERS', 'PRE_WORKOUT', 'POST_WORKOUT', 'AMINO_ACIDS', 'OMEGA', 'PROBIOTICS', 'HERBS', 'WEIGHT_GAINERS', 'JOINT_SUPPORT', 'SLEEP_RECOVERY']),
+  "descriptionAr": zod.string(),
+  "benefitsAr": zod.array(zod.string()),
+  "dosageAr": zod.string(),
+  "warningsAr": zod.array(zod.string()),
+  "halalStatus": zod.enum(['HALAL', 'HARAM', 'MASHBOOH', 'UNKNOWN']),
+  "imageUrl": zod.string().nullish(),
+  "isVerified": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "buyLinks": zod.array(zod.object({
+  "id": zod.string(),
+  "supplementId": zod.string(),
+  "storeName": zod.string(),
+  "url": zod.string(),
+  "priceEGP": zod.number().nullish(),
+  "isAvailable": zod.boolean(),
+  "country": zod.string()
+})),
+  "interactions": zod.array(zod.object({
+  "substance": zod.string().optional(),
+  "effect": zod.string(),
+  "severity": zod.enum(['none', 'low', 'medium', 'high', 'LOW', 'MEDIUM', 'HIGH'])
+}))
+})
+
+
+/**
+ * @summary Add new verified food item
+ */
+export const CreateFoodItemBody = zod.object({
+  "nameAr": zod.string(),
+  "nameEn": zod.string().optional(),
+  "category": zod.string(),
+  "cuisine": zod.string(),
+  "caloriesPer100g": zod.number(),
+  "proteinPer100g": zod.number(),
+  "carbsPer100g": zod.number(),
+  "fatPer100g": zod.number(),
+  "fiberPer100g": zod.number().optional(),
+  "sugarPer100g": zod.number().optional(),
+  "ironMgPer100g": zod.number().optional(),
+  "calciumMgPer100g": zod.number().optional(),
+  "vitaminCMgPer100g": zod.number().optional(),
+  "sodiumMgPer100g": zod.number().optional(),
+  "glycemicIndex": zod.number().optional(),
+  "commonPortions": zod.array(zod.object({
+
+}).passthrough())
+})
+
+export const CreateFoodItemResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string().nullish(),
+  "category": zod.string(),
+  "cuisine": zod.string(),
+  "caloriesPer100g": zod.number(),
+  "proteinPer100g": zod.number(),
+  "carbsPer100g": zod.number(),
+  "fatPer100g": zod.number(),
+  "fiberPer100g": zod.number(),
+  "ironMgPer100g": zod.number(),
+  "glycemicIndex": zod.number().nullish(),
+  "isHalal": zod.string(),
+  "commonPortions": zod.array(zod.object({
+  "nameAr": zod.string(),
+  "nameEn": zod.string().nullish(),
+  "grams": zod.number()
+})),
+  "isVerified": zod.boolean()
+})
+
+
+/**
+ * @summary Edit food item, mark as verified
+ */
+export const UpdateFoodItemParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateFoodItemBody = zod.object({
+  "nameAr": zod.string().optional(),
+  "nameEn": zod.string().optional(),
+  "caloriesPer100g": zod.number().optional(),
+  "proteinPer100g": zod.number().optional(),
+  "carbsPer100g": zod.number().optional(),
+  "fatPer100g": zod.number().optional(),
+  "isVerified": zod.boolean().optional()
+})
+
+export const UpdateFoodItemResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string().nullish(),
+  "category": zod.string(),
+  "cuisine": zod.string(),
+  "caloriesPer100g": zod.number(),
+  "proteinPer100g": zod.number(),
+  "carbsPer100g": zod.number(),
+  "fatPer100g": zod.number(),
+  "fiberPer100g": zod.number(),
+  "ironMgPer100g": zod.number(),
+  "glycemicIndex": zod.number().nullish(),
+  "isHalal": zod.string(),
+  "commonPortions": zod.array(zod.object({
+  "nameAr": zod.string(),
+  "nameEn": zod.string().nullish(),
+  "grams": zod.number()
+})),
+  "isVerified": zod.boolean()
+})
+
+
+/**
+ * @summary Soft delete food item
+ */
+export const DeleteFoodItemParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeleteFoodItemResponse = zod.void()
+
+
+/**
+ * @summary Paginated user list with search
+ */
+export const listUsersQueryPageDefault = 1;
+export const listUsersQueryLimitDefault = 20;
+
+export const ListUsersQueryParams = zod.object({
+  "page": zod.coerce.number().default(listUsersQueryPageDefault),
+  "limit": zod.coerce.number().default(listUsersQueryLimitDefault),
+  "search": zod.coerce.string().optional()
+})
+
+export const ListUsersResponse = zod.object({
+  "users": zod.array(zod.object({
+  "id": zod.string(),
+  "clerkId": zod.string(),
+  "email": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string().nullish(),
+  "gender": zod.string(),
+  "birthDate": zod.string(),
+  "heightCm": zod.number(),
+  "weightKg": zod.number(),
+  "goalType": zod.string(),
+  "activityLevel": zod.string(),
+  "subscriptionTier": zod.string(),
+  "diabetesMode": zod.boolean(),
+  "anemiaMode": zod.boolean(),
+  "ramadanMode": zod.boolean(),
+  "country": zod.string(),
+  "dialect": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Change user subscription tier
+ */
+export const ChangeUserTierParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const ChangeUserTierBody = zod.object({
+  "tier": zod.enum(['FREE', 'STANDARD', 'PREMIUM'])
+})
+
+export const ChangeUserTierResponse = zod.object({
+  "id": zod.string(),
+  "clerkId": zod.string(),
+  "email": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string().nullish(),
+  "gender": zod.string(),
+  "birthDate": zod.string(),
+  "heightCm": zod.number(),
+  "weightKg": zod.number(),
+  "goalType": zod.string(),
+  "activityLevel": zod.string(),
+  "subscriptionTier": zod.string(),
+  "diabetesMode": zod.boolean(),
+  "anemiaMode": zod.boolean(),
+  "ramadanMode": zod.boolean(),
+  "country": zod.string(),
+  "dialect": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Ban user account
+ */
+export const BanUserParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const BanUserResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
+ * @summary Create new gym split
+ */
+export const CreateGymSplitBody = zod.object({
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "descriptionAr": zod.string(),
+  "level": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "daysPerWeek": zod.number(),
+  "goalType": zod.array(zod.string()),
+  "days": zod.array(zod.object({
+  "dayNumber": zod.number().optional(),
+  "nameAr": zod.string().optional(),
+  "nameEn": zod.string().optional(),
+  "muscleGroups": zod.array(zod.string()).optional(),
+  "exercises": zod.array(zod.object({
+  "exerciseId": zod.string().optional(),
+  "order": zod.number().optional(),
+  "sets": zod.number().optional(),
+  "repsOrStyle": zod.string().optional(),
+  "restSeconds": zod.number().optional(),
+  "notes": zod.string().optional()
+})).optional()
+}))
+})
+
+export const CreateGymSplitResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "descriptionAr": zod.string(),
+  "level": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "daysPerWeek": zod.number(),
+  "goalType": zod.array(zod.string()),
+  "createdAt": zod.coerce.date(),
+  "days": zod.array(zod.object({
+  "id": zod.string(),
+  "splitId": zod.string(),
+  "dayNumber": zod.number(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroups": zod.array(zod.string()),
+  "exercises": zod.array(zod.object({
+  "id": zod.string(),
+  "splitDayId": zod.string(),
+  "exerciseId": zod.string(),
+  "exercise": zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "mediaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "createdAt": zod.coerce.date()
+}),
+  "order": zod.number(),
+  "sets": zod.number(),
+  "repsOrStyle": zod.string(),
+  "restSeconds": zod.number().nullish(),
+  "notes": zod.string().nullish()
+}))
+})).optional()
+})
+
+
+/**
+ * @summary Create new exercise
+ */
+export const CreateExerciseBody = zod.object({
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED'])
+})
+
+export const CreateExerciseResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "mediaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Edit exercise instructions/tips
+ */
+export const EditExerciseParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const EditExerciseBody = zod.object({
+  "nameAr": zod.string().optional(),
+  "nameEn": zod.string().optional(),
+  "instructionsAr": zod.array(zod.string()).optional(),
+  "tipsAr": zod.array(zod.string()).optional()
+})
+
+export const EditExerciseResponse = zod.object({
+  "id": zod.string(),
+  "nameAr": zod.string(),
+  "nameEn": zod.string(),
+  "muscleGroup": zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS']),
+  "secondaryMuscles": zod.array(zod.enum(['CHEST', 'BACK', 'SHOULDERS_FRONT', 'SHOULDERS_LATERAL', 'SHOULDERS_REAR', 'BICEPS', 'TRICEPS', 'FOREARMS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'ABS', 'TRAPS', 'LATS'])),
+  "descriptionAr": zod.string(),
+  "instructionsAr": zod.array(zod.string()),
+  "tipsAr": zod.array(zod.string()),
+  "mediaItems": zod.array(zod.object({
+  "id": zod.string(),
+  "exerciseId": zod.string(),
+  "type": zod.enum(['PHOTO', 'VIDEO']),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "caption": zod.string().nullish(),
+  "uploadedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "equipment": zod.array(zod.enum(['BARBELL', 'DUMBBELL', 'CABLE', 'MACHINE', 'BODYWEIGHT', 'RESISTANCE_BAND', 'KETTLEBELL', 'SMITH_MACHINE', 'PULL_UP_BAR'])),
+  "difficulty": zod.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update any Arabic content string by key
+ */
+export const UpdatePlatformContentParams = zod.object({
+  "key": zod.coerce.string()
+})
+
+export const UpdatePlatformContentBody = zod.object({
+  "valueAr": zod.string()
+})
+
+export const UpdatePlatformContentResponse = zod.object({
+  "key": zod.string(),
+  "valueAr": zod.string()
+})
+
+
+/**
+ * @summary Get paginated activity log of all admin actions
+ */
+export const listAdminLogsQueryPageDefault = 1;
+export const listAdminLogsQueryLimitDefault = 20;
+
+export const ListAdminLogsQueryParams = zod.object({
+  "page": zod.coerce.number().default(listAdminLogsQueryPageDefault),
+  "limit": zod.coerce.number().default(listAdminLogsQueryLimitDefault)
+})
+
+export const ListAdminLogsResponse = zod.object({
+  "logs": zod.array(zod.object({
+  "id": zod.string(),
+  "adminId": zod.string(),
+  "action": zod.string(),
+  "targetType": zod.string(),
+  "targetId": zod.string(),
+  "details": zod.object({
+
+}).passthrough().nullish(),
+  "createdAt": zod.coerce.date()
+})),
+  "total": zod.number()
+})
 
 

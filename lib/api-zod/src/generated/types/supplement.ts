@@ -5,12 +5,25 @@
  * Ghiza Arabic Nutrition Tracker API
  * OpenAPI spec version: 0.1.0
  */
+import type { BuyLink } from './buyLink';
+import type { HalalStatus } from './halalStatus';
+import type { SupplementCategory } from './supplementCategory';
 import type { SupplementInteraction } from './supplementInteraction';
 
 export interface Supplement {
   id: string;
   nameAr: string;
+  nameEn: string;
+  category: SupplementCategory;
+  descriptionAr: string;
+  benefitsAr: string[];
+  dosageAr: string;
+  warningsAr: string[];
+  halalStatus: HalalStatus;
   /** @nullable */
-  nameEn?: string | null;
+  imageUrl?: string | null;
+  isVerified: boolean;
+  createdAt: Date;
+  buyLinks: BuyLink[];
   interactions: SupplementInteraction[];
 }

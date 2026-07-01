@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "غذاء",
+    "slug": "ghiza",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "ghiza",
+    "primaryColor": "#2D6A4F",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.ghiza.app"
+    },
+    "android": {
+      "package": "com.ghiza.app"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

@@ -226,20 +226,6 @@ export interface IronStatus {
   teaWarningMessage?: string | null;
 }
 
-export interface SupplementInteraction {
-  foodOrDrink: string;
-  effect: string;
-  severity: string;
-}
-
-export interface Supplement {
-  id: string;
-  nameAr: string;
-  /** @nullable */
-  nameEn?: string | null;
-  interactions: SupplementInteraction[];
-}
-
 export interface BloodSugarInput {
   valueMmol: number;
   measureTime: string;
@@ -341,6 +327,248 @@ export interface AnthropicError {
   error: string;
 }
 
+export type SupplementCategory = typeof SupplementCategory[keyof typeof SupplementCategory];
+
+
+export const SupplementCategory = {
+  PROTEIN: 'PROTEIN',
+  CREATINE: 'CREATINE',
+  VITAMINS: 'VITAMINS',
+  MINERALS: 'MINERALS',
+  FAT_BURNERS: 'FAT_BURNERS',
+  PRE_WORKOUT: 'PRE_WORKOUT',
+  POST_WORKOUT: 'POST_WORKOUT',
+  AMINO_ACIDS: 'AMINO_ACIDS',
+  OMEGA: 'OMEGA',
+  PROBIOTICS: 'PROBIOTICS',
+  HERBS: 'HERBS',
+  WEIGHT_GAINERS: 'WEIGHT_GAINERS',
+  JOINT_SUPPORT: 'JOINT_SUPPORT',
+  SLEEP_RECOVERY: 'SLEEP_RECOVERY',
+} as const;
+
+export type HalalStatus = typeof HalalStatus[keyof typeof HalalStatus];
+
+
+export const HalalStatus = {
+  HALAL: 'HALAL',
+  HARAM: 'HARAM',
+  MASHBOOH: 'MASHBOOH',
+  UNKNOWN: 'UNKNOWN',
+} as const;
+
+export type SupplementInteractionSeverity = typeof SupplementInteractionSeverity[keyof typeof SupplementInteractionSeverity];
+
+
+export const SupplementInteractionSeverity = {
+  none: 'none',
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+} as const;
+
+export interface SupplementInteraction {
+  substance?: string;
+  effect: string;
+  severity: SupplementInteractionSeverity;
+}
+
+export interface BuyLink {
+  id: string;
+  supplementId: string;
+  storeName: string;
+  url: string;
+  /** @nullable */
+  priceEGP?: number | null;
+  isAvailable: boolean;
+  country: string;
+}
+
+export interface Supplement {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  category: SupplementCategory;
+  descriptionAr: string;
+  benefitsAr: string[];
+  dosageAr: string;
+  warningsAr: string[];
+  halalStatus: HalalStatus;
+  /** @nullable */
+  imageUrl?: string | null;
+  isVerified: boolean;
+  createdAt: string;
+  buyLinks: BuyLink[];
+  interactions: SupplementInteraction[];
+}
+
+export type FitnessLevel = typeof FitnessLevel[keyof typeof FitnessLevel];
+
+
+export const FitnessLevel = {
+  BEGINNER: 'BEGINNER',
+  INTERMEDIATE: 'INTERMEDIATE',
+  ADVANCED: 'ADVANCED',
+} as const;
+
+export type MuscleGroup = typeof MuscleGroup[keyof typeof MuscleGroup];
+
+
+export const MuscleGroup = {
+  CHEST: 'CHEST',
+  BACK: 'BACK',
+  SHOULDERS_FRONT: 'SHOULDERS_FRONT',
+  SHOULDERS_LATERAL: 'SHOULDERS_LATERAL',
+  SHOULDERS_REAR: 'SHOULDERS_REAR',
+  BICEPS: 'BICEPS',
+  TRICEPS: 'TRICEPS',
+  FOREARMS: 'FOREARMS',
+  QUADS: 'QUADS',
+  HAMSTRINGS: 'HAMSTRINGS',
+  GLUTES: 'GLUTES',
+  CALVES: 'CALVES',
+  ABS: 'ABS',
+  TRAPS: 'TRAPS',
+  LATS: 'LATS',
+} as const;
+
+export type Equipment = typeof Equipment[keyof typeof Equipment];
+
+
+export const Equipment = {
+  BARBELL: 'BARBELL',
+  DUMBBELL: 'DUMBBELL',
+  CABLE: 'CABLE',
+  MACHINE: 'MACHINE',
+  BODYWEIGHT: 'BODYWEIGHT',
+  RESISTANCE_BAND: 'RESISTANCE_BAND',
+  KETTLEBELL: 'KETTLEBELL',
+  SMITH_MACHINE: 'SMITH_MACHINE',
+  PULL_UP_BAR: 'PULL_UP_BAR',
+} as const;
+
+export type MediaType = typeof MediaType[keyof typeof MediaType];
+
+
+export const MediaType = {
+  PHOTO: 'PHOTO',
+  VIDEO: 'VIDEO',
+} as const;
+
+export interface ExerciseMedia {
+  id: string;
+  exerciseId: string;
+  type: MediaType;
+  url: string;
+  /** @nullable */
+  thumbnailUrl?: string | null;
+  /** @nullable */
+  caption?: string | null;
+  uploadedBy: string;
+  createdAt: string;
+}
+
+export interface Exercise {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  muscleGroup: MuscleGroup;
+  secondaryMuscles: MuscleGroup[];
+  descriptionAr: string;
+  instructionsAr: string[];
+  tipsAr: string[];
+  mediaItems: ExerciseMedia[];
+  equipment: Equipment[];
+  difficulty: FitnessLevel;
+  createdAt: string;
+}
+
+export interface SplitExercise {
+  id: string;
+  splitDayId: string;
+  exerciseId: string;
+  exercise: Exercise;
+  order: number;
+  sets: number;
+  repsOrStyle: string;
+  /** @nullable */
+  restSeconds?: number | null;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface SplitDay {
+  id: string;
+  splitId: string;
+  dayNumber: number;
+  nameAr: string;
+  nameEn: string;
+  muscleGroups: string[];
+  exercises: SplitExercise[];
+}
+
+export interface GymSplit {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  descriptionAr: string;
+  level: FitnessLevel;
+  daysPerWeek: number;
+  goalType: string[];
+  createdAt: string;
+  days?: SplitDay[];
+}
+
+export type AdminPermission = typeof AdminPermission[keyof typeof AdminPermission];
+
+
+export const AdminPermission = {
+  MANAGE_EXERCISES: 'MANAGE_EXERCISES',
+  MANAGE_SUPPLEMENTS: 'MANAGE_SUPPLEMENTS',
+  MANAGE_FOODS: 'MANAGE_FOODS',
+  MANAGE_USERS: 'MANAGE_USERS',
+  MANAGE_SPLITS: 'MANAGE_SPLITS',
+  MANAGE_CHALLENGES: 'MANAGE_CHALLENGES',
+  VIEW_ANALYTICS: 'VIEW_ANALYTICS',
+  SUPER_ADMIN: 'SUPER_ADMIN',
+} as const;
+
+export interface AdminUser {
+  id: string;
+  clerkId: string;
+  email: string;
+  nameAr: string;
+  permissions: AdminPermission[];
+  createdAt: string;
+}
+
+/**
+ * @nullable
+ */
+export type AdminLogDetails = { [key: string]: unknown } | null;
+
+export interface AdminLog {
+  id: string;
+  adminId: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  /** @nullable */
+  details?: AdminLogDetails;
+  createdAt: string;
+}
+
+export interface AdminDashboardStats {
+  totalUsers: number;
+  activeSubscriptions: number;
+  dailyActiveUsers: number;
+  totalMealsLogged: number;
+  revenueThisMonth: number;
+}
+
 export type SearchFoodsParams = {
 q?: string;
 cuisine?: string;
@@ -351,5 +579,233 @@ export type GetMealHistoryParams = {
 from?: string;
 to?: string;
 page?: number;
+};
+
+export type GetSupplementsListParams = {
+category?: string;
+};
+
+export type CompareSupplementsParams = {
+ids: string;
+};
+
+export type GetSupplementStackRecommendationParams = {
+goal: string;
+budget?: string;
+};
+
+export type GetSupplementStackRecommendation200 = {
+  recommendation: string;
+};
+
+export type GetGymSplitsListParams = {
+level?: string;
+daysPerWeek?: number;
+};
+
+export type RecommendGymSplitParams = {
+goal: string;
+activityLevel: string;
+daysPerWeek: number;
+};
+
+export type RecommendGymSplit200 = {
+  recommendedSplitId: string;
+  explanation: string;
+};
+
+export type LogWorkoutProgressBody = {
+  splitId: string;
+  splitDayId: string;
+  dayNumber: number;
+};
+
+export type LogWorkoutProgress201 = {
+  success: boolean;
+};
+
+export type GetWorkoutStreak200 = {
+  streakDays: number;
+  completionRate: number;
+};
+
+export type GetExercisesListParams = {
+muscleGroup?: string;
+};
+
+export type UploadExerciseMediaBodyType = typeof UploadExerciseMediaBodyType[keyof typeof UploadExerciseMediaBodyType];
+
+
+export const UploadExerciseMediaBodyType = {
+  PHOTO: 'PHOTO',
+  VIDEO: 'VIDEO',
+} as const;
+
+export type UploadExerciseMediaBody = {
+  file: Blob;
+  type: UploadExerciseMediaBodyType;
+  caption?: string;
+};
+
+export type UpdateSupplementBuyLinksBodyLinksItem = {
+  storeName: string;
+  url: string;
+  /** @nullable */
+  priceEGP?: number | null;
+  isAvailable: boolean;
+};
+
+export type UpdateSupplementBuyLinksBody = {
+  links: UpdateSupplementBuyLinksBodyLinksItem[];
+};
+
+export type CreateSupplementBody = {
+  nameAr: string;
+  nameEn: string;
+  category: SupplementCategory;
+  descriptionAr: string;
+  benefitsAr: string[];
+  dosageAr: string;
+  warningsAr: string[];
+  halalStatus: HalalStatus;
+  imageUrl?: string;
+  interactions: SupplementInteraction[];
+};
+
+export type UpdateSupplementBody = {
+  nameAr?: string;
+  nameEn?: string;
+  category?: SupplementCategory;
+  descriptionAr?: string;
+  benefitsAr?: string[];
+  dosageAr?: string;
+  warningsAr?: string[];
+  halalStatus?: HalalStatus;
+  imageUrl?: string;
+  interactions?: SupplementInteraction[];
+};
+
+export type CreateFoodItemBodyCommonPortionsItem = { [key: string]: unknown };
+
+export type CreateFoodItemBody = {
+  nameAr: string;
+  nameEn?: string;
+  category: string;
+  cuisine: string;
+  caloriesPer100g: number;
+  proteinPer100g: number;
+  carbsPer100g: number;
+  fatPer100g: number;
+  fiberPer100g?: number;
+  sugarPer100g?: number;
+  ironMgPer100g?: number;
+  calciumMgPer100g?: number;
+  vitaminCMgPer100g?: number;
+  sodiumMgPer100g?: number;
+  glycemicIndex?: number;
+  commonPortions: CreateFoodItemBodyCommonPortionsItem[];
+};
+
+export type UpdateFoodItemBody = {
+  nameAr?: string;
+  nameEn?: string;
+  caloriesPer100g?: number;
+  proteinPer100g?: number;
+  carbsPer100g?: number;
+  fatPer100g?: number;
+  isVerified?: boolean;
+};
+
+export type ListUsersParams = {
+page?: number;
+limit?: number;
+search?: string;
+};
+
+export type ListUsers200 = {
+  users: UserProfile[];
+  total: number;
+};
+
+export type ChangeUserTierBodyTier = typeof ChangeUserTierBodyTier[keyof typeof ChangeUserTierBodyTier];
+
+
+export const ChangeUserTierBodyTier = {
+  FREE: 'FREE',
+  STANDARD: 'STANDARD',
+  PREMIUM: 'PREMIUM',
+} as const;
+
+export type ChangeUserTierBody = {
+  tier: ChangeUserTierBodyTier;
+};
+
+export type BanUser200 = {
+  success: boolean;
+};
+
+export type CreateGymSplitBodyDaysItemExercisesItem = {
+  exerciseId?: string;
+  order?: number;
+  sets?: number;
+  repsOrStyle?: string;
+  restSeconds?: number;
+  notes?: string;
+};
+
+export type CreateGymSplitBodyDaysItem = {
+  dayNumber?: number;
+  nameAr?: string;
+  nameEn?: string;
+  muscleGroups?: string[];
+  exercises?: CreateGymSplitBodyDaysItemExercisesItem[];
+};
+
+export type CreateGymSplitBody = {
+  nameAr: string;
+  nameEn: string;
+  descriptionAr: string;
+  level: FitnessLevel;
+  daysPerWeek: number;
+  goalType: string[];
+  days: CreateGymSplitBodyDaysItem[];
+};
+
+export type CreateExerciseBody = {
+  nameAr: string;
+  nameEn: string;
+  muscleGroup: MuscleGroup;
+  secondaryMuscles: MuscleGroup[];
+  descriptionAr: string;
+  instructionsAr: string[];
+  tipsAr: string[];
+  equipment: Equipment[];
+  difficulty: FitnessLevel;
+};
+
+export type EditExerciseBody = {
+  nameAr?: string;
+  nameEn?: string;
+  instructionsAr?: string[];
+  tipsAr?: string[];
+};
+
+export type UpdatePlatformContentBody = {
+  valueAr: string;
+};
+
+export type UpdatePlatformContent200 = {
+  key: string;
+  valueAr: string;
+};
+
+export type ListAdminLogsParams = {
+page?: number;
+limit?: number;
+};
+
+export type ListAdminLogs200 = {
+  logs: AdminLog[];
+  total: number;
 };
 
